@@ -2,284 +2,661 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nivi & Beyond — IT Engineer</title>
-<meta name="description" content="IT Engineer sharing scripts, guides and labs. Videos on YouTube @niviandbeyond.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nivi & Beyond — Open-World Tech Academy</title>
+<meta name="description" content="Drive around a city of tech districts, take mini-lessons, pass the test, earn XP. By IT Engineer Nivi — YouTube @niviandbeyond.">
+<meta property="og:title" content="Nivi & Beyond — Open-World Tech Academy">
+<meta property="og:description" content="Learn Linux, scripting, networking, cloud, security and AI by playing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#070b10; --panel:#0d1520; --line:#1b2a3a; --text:#cfe3f2; --dim:#6f8aa3;
-    --accent:#7cffb2; --accent2:#5ad1ff; --warn:#ffcf5a; --red:#ff6b6b;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:"JetBrains Mono",ui-monospace,Consolas,monospace; font-size:15px; line-height:1.6;
-    overflow-x:hidden;
-  }
-  /* animated circuit grid */
-  body::before{
-    content:"";position:fixed;inset:0;z-index:-2;
-    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:42px 42px;opacity:.35;
-    mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);
-    animation:drift 40s linear infinite;
-  }
-  @keyframes drift{to{background-position:42px 42px}}
-  canvas#pulse{position:fixed;inset:0;z-index:-1;pointer-events:none}
+:root{--gold:#ffcc33;--acc:#5ef2c2;--ink:#0a0d12;--panel:#10151dee;--line:#ffffff1a;--txt:#eef3f8;--dim:#9aa7b6;--red:#ff5d5d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#06121c;color:var(--txt);font-family:Rajdhani,system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent}
+canvas#game{position:fixed;inset:0;display:block;cursor:crosshair}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%)}
+button{font:inherit;cursor:pointer}
+a{color:var(--acc)}
 
-  .wrap{max-width:1080px;margin:0 auto;padding:48px 20px 80px}
+/* ---------- HUD ---------- */
+.hud{position:fixed;pointer-events:none;z-index:5;text-shadow:0 2px 0 #000,0 0 8px #000}
+#hudL{top:16px;left:16px;display:flex;gap:12px;align-items:center}
+.badge{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#ff7a59);display:grid;place-items:center;font-family:Anton;font-size:22px;color:#1a0f00;text-shadow:none;box-shadow:0 4px 0 #0008;transform:rotate(-4deg)}
+.lv{font-family:Anton;font-size:26px;letter-spacing:1px;line-height:1}
+.lv small{font-family:Rajdhani;font-size:14px;color:var(--dim);letter-spacing:2px;margin-left:6px}
+.xpbar{width:190px;height:10px;background:#0009;border:2px solid #000;margin-top:6px;border-radius:3px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#a6ff6b);transition:width .6s}
+#hudR{top:14px;right:18px;text-align:right}
+#clock{font-family:Anton;font-size:30px;letter-spacing:2px}
+#stars{font-size:26px;letter-spacing:2px;color:#ffffff30;-webkit-text-stroke:1px #000}
+#stars b{color:var(--gold)}
+#lessonsCt{font-family:Anton;font-size:22px;color:var(--acc);letter-spacing:1px}
+#obj{bottom:22px;left:50%;transform:translateX(-50%);font-size:20px;text-align:center;max-width:min(92vw,640px);font-weight:700}
+#obj span{color:var(--gold)}
+#miniWrap{bottom:16px;left:16px;padding:6px;background:#000b;border:2px solid #000;border-radius:10px;box-shadow:0 0 0 2px #ffffff18}
+#mini{display:block;width:210px;height:142px;border-radius:6px}
+#radio{bottom:16px;right:16px;pointer-events:auto;cursor:pointer;display:flex;gap:10px;align-items:center;background:#000b;border:2px solid #000;box-shadow:0 0 0 2px #ffffff18;border-radius:10px;padding:8px 12px;text-decoration:none;color:var(--txt);text-shadow:none}
+#radio .eq{display:flex;gap:2px;align-items:flex-end;height:22px}
+#radio .eq i{width:4px;background:var(--red);animation:eq 1s ease-in-out infinite}
+#radio .eq i:nth-child(2){animation-delay:-.3s}#radio .eq i:nth-child(3){animation-delay:-.6s}#radio .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:20%}50%{height:100%}}
+#radio b{font-family:Anton;letter-spacing:1px;font-size:16px;display:block}
+#radio small{color:var(--dim);font-size:13px}
+#menuBtn{top:96px;left:16px;pointer-events:auto}
+.chipbtn{background:#000b;border:2px solid #000;box-shadow:0 0 0 2px #ffffff18;color:var(--txt);border-radius:8px;padding:5px 12px;font-weight:700;letter-spacing:1px;text-shadow:none}
+.chipbtn:hover{color:var(--gold)}
+#act{bottom:80px;left:50%;transform:translateX(-50%);pointer-events:auto;display:none;background:var(--gold);color:#1a0f00;border:3px solid #000;border-radius:10px;padding:10px 20px;font-family:Anton;font-size:20px;letter-spacing:1px;box-shadow:0 5px 0 #000;text-shadow:none;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+kbd{background:#000;border-radius:4px;padding:0 6px;font-family:"JetBrains Mono";font-size:.8em}
 
-  header{display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin-bottom:36px}
-  .logo{
-    width:92px;height:92px;border-radius:22px;display:grid;place-items:center;
-    background:conic-gradient(from 200deg,var(--accent),var(--accent2),#9b7cff,var(--accent));
-    color:#04110a;font-weight:800;font-size:30px;box-shadow:0 0 40px #7cffb244;
-  }
-  .logo span{background:var(--bg);color:var(--accent);width:84px;height:84px;border-radius:18px;display:grid;place-items:center}
-  h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-1px}
-  h1 em{font-style:normal;color:var(--accent)}
-  .tag{color:var(--dim)}
-  .tag b{color:var(--accent2);font-weight:600}
-  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-  .btn{
-    display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;
-    border:1px solid var(--line);color:var(--text);text-decoration:none;background:var(--panel);
-    transition:.2s;font-size:13px;
-  }
-  .btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
-  .btn.yt{border-color:#ff000066}
-  .btn.yt:hover{border-color:var(--red);color:var(--red)}
+/* ---------- Title ---------- */
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  background:linear-gradient(180deg,#1b0b3a 0%,#6d1f6b 38%,#ff6a4d 72%,#ffc25e 100%);overflow:hidden}
+#title svg.sky{position:absolute;bottom:0;left:0;width:100%;height:46vh}
+#title .sun{position:absolute;bottom:18vh;left:50%;width:46vh;height:46vh;transform:translateX(-50%);border-radius:50%;
+  background:repeating-linear-gradient(180deg,#ffe68a 0 14px,transparent 14px 20px);opacity:.75;mask-image:linear-gradient(#000 40%,transparent)}
+#title h1{position:relative;font-family:Anton;font-size:clamp(54px,13vw,170px);line-height:.9;letter-spacing:2px;color:#fff;
+  text-shadow:4px 4px 0 #000,8px 8px 0 #ff3d7f;transform:rotate(-3deg)}
+#title h1 em{font-style:normal;color:var(--gold)}
+#title .sub{position:relative;margin-top:18px;font-family:Anton;letter-spacing:6px;font-size:clamp(16px,2.6vw,26px);background:#000;color:var(--acc);padding:4px 16px;transform:rotate(-3deg)}
+#title .btns{position:relative;display:flex;flex-direction:column;gap:10px;margin-top:40px;min-width:260px}
+.big{font-family:Anton;font-size:24px;letter-spacing:2px;padding:10px 26px;border:3px solid #000;border-radius:10px;background:#fff;color:#000;box-shadow:0 6px 0 #000;transition:.12s}
+.big:hover{transform:translateY(-2px);background:var(--gold)}
+.big.alt{background:#000c;color:#fff;font-size:18px}
+.big.alt:hover{color:#000}
+#tip{position:absolute;bottom:18px;left:0;right:0;font-size:17px;color:#fff;text-shadow:0 2px 0 #000;padding:0 16px}
+#tip b{color:var(--gold)}
 
-  /* terminal */
-  .term{
-    border:1px solid var(--line);border-radius:14px;background:#0a1119ee;
-    box-shadow:0 30px 80px #0008,0 0 0 1px #ffffff05 inset;overflow:hidden;
-  }
-  .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0f1924;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
-  .dot{width:11px;height:11px;border-radius:50%}
-  .bar .t{margin-left:auto;margin-right:auto}
-  #out{padding:18px 18px 4px;height:380px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  #out div{white-space:pre-wrap;word-break:break-word}
-  .p{color:var(--accent)} .c{color:var(--accent2)} .d{color:var(--dim)} .w{color:var(--warn)} .r{color:var(--red)}
-  #out a{color:var(--accent2)}
-  .inrow{display:flex;gap:8px;padding:6px 18px 16px;align-items:center}
-  #cmd{flex:1;background:transparent;border:0;outline:0;color:var(--text);font:inherit;caret-color:var(--accent)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 16px}
-  .chip{font:inherit;font-size:12px;background:#122030;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
-  .chip:hover{color:var(--accent);border-color:var(--accent)}
+/* ---------- Modal / Menu ---------- */
+.ov{position:fixed;inset:0;z-index:15;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.ov.on{display:flex}
+.card{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:2px solid #000;box-shadow:0 0 0 2px #ffffff1c,0 20px 60px #000;border-radius:14px;padding:22px 24px;position:relative}
+.x{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--dim);font-size:26px}
+.x:hover{color:#fff}
+.mtag{display:inline-block;font-family:Anton;letter-spacing:2px;font-size:14px;padding:2px 10px;background:var(--c,var(--gold));color:#000;border-radius:4px;transform:rotate(-2deg)}
+.card h2{font-family:Anton;font-weight:400;font-size:34px;letter-spacing:1px;margin:10px 0 12px;line-height:1.05}
+.lesson{font-size:18px;line-height:1.45}
+.lesson p{margin:8px 0}
+.lesson pre,.lesson code{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:#05080c;border:1px solid var(--line);border-radius:6px}
+.lesson pre{padding:12px;overflow-x:auto;margin:10px 0;color:#bff7e3}
+.lesson code{padding:1px 5px}
+.lesson ul,.lesson ol{margin:8px 0 8px 22px}
+.lesson table{border-collapse:collapse;margin:8px 0;font-family:"JetBrains Mono";font-size:14px}
+.lesson td{border:1px solid var(--line);padding:4px 12px}
+.mbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font-family:Anton;letter-spacing:1px;font-size:17px;padding:8px 16px;border-radius:8px;border:2px solid #000;background:var(--gold);color:#000;text-decoration:none;box-shadow:0 4px 0 #000}
+.btn.g{background:#1d2632;color:var(--txt);box-shadow:0 4px 0 #000,0 0 0 1px #ffffff22 inset}
+.btn.y{background:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+#quiz{margin-top:16px}
+#quiz .q{font-weight:700;font-size:19px;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 14px;border-radius:8px;border:2px solid #ffffff22;background:#0b1118;color:var(--txt);font-size:18px;font-weight:700}
+.opt:hover{border-color:var(--gold)}
+.opt.bad{border-color:var(--red);animation:shake .35s}
+.opt.ok{border-color:var(--acc);background:#0f2a22}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hint{color:var(--gold);margin-top:6px}
+.tabs{display:flex;gap:4px;margin:-6px 0 14px;flex-wrap:wrap}
+.tab{font-family:Anton;letter-spacing:2px;font-size:18px;padding:6px 14px;background:#000;border:0;color:var(--dim);border-radius:6px}
+.tab.on{background:var(--gold);color:#000}
+.row{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.row .t{flex:1;font-size:18px;font-weight:700;line-height:1.15}
+.row .t small{display:block;font-weight:500;color:var(--dim);font-size:14px}
+.row .done{color:var(--acc);font-family:Anton;letter-spacing:1px}
+.mini{font-size:14px;padding:5px 10px;box-shadow:0 3px 0 #000}
 
-  h2{margin:54px 0 18px;font-size:18px;color:var(--dim);font-weight:600}
-  h2 b{color:var(--accent)}
+/* ---------- Banner ---------- */
+#banner{position:fixed;left:0;right:0;top:32%;z-index:30;text-align:center;pointer-events:none;opacity:0}
+#banner.on{animation:ban 2.6s ease forwards}
+#banner .m{font-family:Anton;font-size:clamp(44px,9vw,96px);letter-spacing:2px;color:var(--gold);text-shadow:4px 4px 0 #000;transform:skewX(-8deg)}
+#banner .s{display:inline-block;margin-top:6px;font-family:Anton;letter-spacing:3px;font-size:clamp(18px,3vw,28px);background:#000;color:#fff;padding:4px 18px}
+@keyframes ban{0%{opacity:0;transform:scale(1.4)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:30;font-family:Anton;letter-spacing:1px;font-size:22px;color:var(--acc);text-shadow:2px 2px 0 #000;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1;top:80px}
 
-  /* repo cards */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-  .card{
-    position:relative;display:block;padding:18px;border:1px solid var(--line);border-radius:14px;
-    background:linear-gradient(160deg,#0f1a26,#0a1118);text-decoration:none;color:var(--text);
-    transition:.25s;overflow:hidden;
-  }
-  .card::after{content:"";position:absolute;inset:-1px;border-radius:14px;padding:1px;
-    background:linear-gradient(120deg,transparent 40%,var(--accent),transparent 60%);
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-    opacity:0;transition:.3s}
-  .card:hover{transform:translateY(-4px)}
-  .card:hover::after{opacity:1}
-  .card h3{font-size:15px;color:var(--accent);margin-bottom:6px;word-break:break-all}
-  .card p{font-size:13px;color:var(--dim);min-height:40px}
-  .meta{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--dim)}
-  .kind{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);border:1px solid #5ad1ff44;border-radius:6px;padding:1px 6px}
-
-  /* pillars */
-  .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .pill{border:1px dashed var(--line);border-radius:14px;padding:18px;background:#0b131c}
-  .pill .ic{font-size:22px} .pill h4{margin:8px 0 4px;color:var(--text)} .pill p{font-size:13px;color:var(--dim)}
-
-  footer{margin-top:60px;text-align:center;color:var(--dim);font-size:12px}
-  .blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+  #mini{width:150px;height:101px}
+  .xpbar{width:120px}
+  #radio small{display:none}
+  #obj{bottom:auto;top:84px;font-size:16px}
+  #menuBtn{top:auto;bottom:140px}
+  #act{bottom:130px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<canvas id="pulse"></canvas>
-<div class="wrap">
+<canvas id="game" aria-label="City map. Drive to markers to take lessons."></canvas>
+<div class="vignette"></div>
 
-  <header>
-    <div class="logo"><span>N&amp;B</span></div>
-    <div>
-      <h1>Nivi <em>&amp;</em> Beyond<span class="blink" style="color:var(--accent)">_</span></h1>
-      <div class="tag">IT Engineer · <b>learn it → break it → fix it → share it</b></div>
-      <div class="cta">
-        <a class="btn yt" href="https://www.youtube.com/@niviandbeyond" target="_blank" rel="noopener">▶ YouTube @niviandbeyond</a>
-        <a class="btn" id="ghLink" href="#" target="_blank" rel="noopener">⌥ GitHub</a>
-        <a class="btn" href="#repos">⇣ Browse repos</a>
-      </div>
-    </div>
-  </header>
+<!-- HUD -->
+<div class="hud" id="hudL">
+  <div class="badge">N&amp;B</div>
+  <div><div class="lv">LV <span id="lvl">1</span><small>NIVI'S ACADEMY</small></div><div class="xpbar"><i id="xpfill"></i></div></div>
+</div>
+<div class="hud" id="menuBtn"><button class="chipbtn" id="openMenu">☰ MENU <kbd>M</kbd></button></div>
+<div class="hud" id="hudR"><div id="clock">00:00</div><div id="stars"></div><div id="lessonsCt">0/0 LESSONS</div></div>
+<div class="hud" id="obj"></div>
+<div class="hud" id="miniWrap"><canvas id="mini" width="420" height="284"></canvas></div>
+<a class="hud" id="radio" href="https://www.youtube.com/@niviandbeyond" target="_blank" rel="noopener">
+  <span class="eq"><i></i><i></i><i></i><i></i></span>
+  <span><b>NB·FM 📻</b><small>New episodes on YouTube</small></span>
+</a>
+<button class="hud" id="act">▶ START</button>
+<div id="toast"></div>
+<div id="banner"><div class="m" id="bm"></div><div class="s" id="bs"></div></div>
 
-  <div class="term" aria-label="Interactive terminal">
-    <div class="bar">
-      <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
-      <span class="t">nivi@beyond: ~</span>
-    </div>
-    <div id="out" role="log" aria-live="polite"></div>
-    <div class="inrow"><span class="p">nivi@beyond:~$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Type a command" placeholder="type 'help'"></div>
-    <div class="chips">
-      <button class="chip">help</button><button class="chip">whoami</button><button class="chip">ls repos</button>
-      <button class="chip">stack</button><button class="chip">youtube</button><button class="chip">contact</button><button class="chip">clear</button>
-    </div>
+<!-- Title -->
+<div id="title">
+  <div class="sun"></div>
+  <svg class="sky" id="sky" preserveAspectRatio="none" viewBox="0 0 1000 300"></svg>
+  <h1>NIVI <em>&amp;</em><br>BEYOND</h1>
+  <div class="sub">OPEN-WORLD TECH ACADEMY</div>
+  <div class="btns">
+    <button class="big" id="startBtn">▶ PLAY</button>
+    <button class="big alt" id="lessonsBtn">📖 JUST SHOW ME THE LESSONS</button>
+    <a class="big alt" href="https://www.youtube.com/@niviandbeyond" target="_blank" rel="noopener" style="text-decoration:none">▶ WATCH ON YOUTUBE</a>
   </div>
-
-  <h2>// what I share — <b>4 pillars</b></h2>
-  <div class="pillars">
-    <div class="pill"><div class="ic">🛠️</div><h4>Toolbox</h4><p>Ready-to-run PowerShell, Bash and Python scripts for everyday IT work.</p></div>
-    <div class="pill"><div class="ic">📘</div><h4>Notes</h4><p>Plain-English guides and cheat sheets that go with each video.</p></div>
-    <div class="pill"><div class="ic">🧪</div><h4>Labs</h4><p>Hands-on experiments: cloud, networking, homelab and AI tooling.</p></div>
-    <div class="pill"><div class="ic">🎬</div><h4>Video code</h4><p>Source and resources from every YouTube episode, ready to clone.</p></div>
-  </div>
-
-  <h2 id="repos">// live from GitHub — <b>latest repos</b></h2>
-  <div class="grid" id="grid"><div class="d">loading repositories…</div></div>
-
-  <footer>
-    built by hand · hosted on GitHub Pages · <a style="color:var(--accent2)" href="https://www.youtube.com/@niviandbeyond">subscribe for the stories behind the code</a>
-  </footer>
+  <div id="tip"></div>
 </div>
 
+<!-- Mission modal -->
+<div class="ov" id="modal"><div class="card" id="mcard"></div></div>
+<!-- Menu -->
+<div class="ov" id="menu"><div class="card">
+  <button class="x" data-close="menu">×</button>
+  <h2>PAUSE MENU</h2>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="missions">LESSONS</button>
+    <button class="tab" data-tab="repos">SIDE JOBS</button>
+    <button class="tab" data-tab="about">WHO'S NIVI</button>
+    <button class="tab" data-tab="controls">CONTROLS</button>
+  </div>
+  <div id="tabBody"></div>
+</div></div>
+
+<noscript><div style="position:fixed;inset:0;background:#000;padding:40px;z-index:99;font-size:20px">This site is a small game. Enable JavaScript, or visit <a href="https://www.youtube.com/@niviandbeyond">YouTube @niviandbeyond</a> and <a href="https://github.com/niviandbeyond">GitHub</a>.</div></noscript>
+
 <script>
-/* ======== CONFIG: change this one line ======== */
-const GITHUB_USER = "niviandbeyond";
-const YOUTUBE     = "https://www.youtube.com/@niviandbeyond";
-/* ============================================== */
+/* =================== CONFIG =================== */
+const GH_USER = "niviandbeyond";
+const YT = "https://www.youtube.com/@niviandbeyond";
 
-const $ = s => document.querySelector(s);
-const out = $("#out"), cmd = $("#cmd");
-$("#ghLink").href = `https://github.com/${GITHUB_USER}`;
-let repos = [];
+/* =================== WORLD =================== */
+const B = 400, R = 80, COLS = 6, ROWS = 4, WW = COLS*B + R, WH = ROWS*B + R;
+const DISTRICTS = [
+  {id:"script",  name:"SCRIPT ALLEY",  tag:"AUTOMATION",   c:0,r:0,color:"#ffb347"},
+  {id:"linux",   name:"PENGUIN DOCKS", tag:"LINUX",        c:2,r:0,color:"#4dd0e1"},
+  {id:"cloud",   name:"CLOUD HEIGHTS", tag:"CLOUD",        c:4,r:0,color:"#9fa8ff"},
+  {id:"network", name:"PACKET BRIDGE", tag:"NETWORKING",   c:0,r:2,color:"#7cffb2"},
+  {id:"security",name:"FIREWALL HQ",   tag:"SECURITY",     c:2,r:2,color:"#ff6b6b"},
+  {id:"ai",      name:"AI LABS",       tag:"AI & TOOLS",   c:4,r:2,color:"#d68bff"},
+];
+const DIST = Object.fromEntries(DISTRICTS.map(d=>[d.id,d]));
+const HQ = {id:"hq",name:"GIT GARAGE",tag:"HQ",color:"#ffcc33"};
+const Vp = (i,j)=>({x:i*B+R/2, y:j*B+R+(B-R)/2});
+const Hp = (i,j)=>({x:i*B+R+(B-R)/2, y:j*B+R/2});
+const spots = d => [Hp(d.c,d.r+1), Vp(d.c+1,d.r+1), Hp(d.c+1,d.r+1), Vp(d.c+1,d.r)];
+const SPAWN = {x:3*B+R/2, y:2*B+R/2};
 
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function print(html, cls=""){ const d=document.createElement("div"); if(cls) d.className=cls; d.innerHTML=html; out.appendChild(d); out.scrollTop=out.scrollHeight; }
-const sleep = ms => new Promise(r=>setTimeout(r,ms));
+/* =================== LESSONS =================== */
+const MISSIONS = [
+ {id:"git",d:"hq",pos:Hp(3,2),xp:100,title:"Save Points: Git Basics",
+  lesson:`<p>A <b>commit</b> is a save point for your code. Broke something? Load the last save.</p>
+<pre>git init             # start tracking a folder
+git add .            # stage: choose what goes in the save
+git commit -m "msg"  # create the save point
+git push             # upload your saves to GitHub</pre>
+<p>Staging lets you pick <i>exactly</i> which changes go into the next save.</p>`,
+  q:"Which command stages your changes for the next commit?",opts:["git push","git add","git clone"],a:1,hint:"Staging = choosing what goes into the save."},
+ {id:"pspipe",d:"script",spot:0,xp:150,title:"The PowerShell Pipeline",
+  lesson:`<p>In Bash the pipe <code>|</code> passes <b>text</b>. In PowerShell it passes <b>objects</b>, with real properties you can sort and filter.</p>
+<pre>Get-Process |
+  Sort-Object CPU -Descending |
+  Select-Object -First 5 Name, CPU</pre>
+<p>No text parsing needed: <code>CPU</code> is already a number.</p>`,
+  q:"What travels through a PowerShell pipeline?",opts:["Plain text","Objects","Only files"],a:1,hint:"That's why Sort-Object can sort by CPU directly."},
+ {id:"bash1",d:"script",spot:1,xp:150,title:"Bash One-Liners",
+  lesson:`<pre>grep -i error app.log | wc -l</pre>
+<p><code>grep -i error</code> keeps lines containing “error” (any case). <code>wc -l</code> counts lines. Together: <b>how many errors are in this log?</b></p>
+<p>Small tools chained together: that's the Unix philosophy.</p>`,
+  q:"In that one-liner, what does wc -l count?",opts:["Words","Lines","Characters"],a:1,hint:"The l stands for…"},
+ {id:"chmod",d:"linux",spot:0,xp:150,title:"chmod 755, Decoded",
+  lesson:`<p>Each digit is a sum: <b>r = 4</b>, <b>w = 2</b>, <b>x = 1</b>. The three digits are <i>owner · group · others</i>.</p>
+<pre>chmod 755 deploy.sh
+# 7 = 4+2+1 = rwx   owner
+# 5 = 4+0+1 = r-x   group
+# 5 = 4+0+1 = r-x   others</pre>
+<p>Classic for scripts: you can edit it, everyone can run it.</p>`,
+  q:"What does the digit 6 mean?",opts:["r-x","rw-","-wx"],a:1,hint:"6 = 4 + 2."},
+ {id:"ports",d:"network",spot:0,xp:150,title:"Ports Every Engineer Knows",
+  lesson:`<p>An IP address gets you to the building. The <b>port</b> is the apartment number.</p>
+<table><tr><td>22</td><td>SSH</td></tr><tr><td>53</td><td>DNS</td></tr><tr><td>80</td><td>HTTP</td></tr><tr><td>443</td><td>HTTPS</td></tr><tr><td>3389</td><td>RDP</td></tr></table>
+<p>Firewall rules are mostly “which ports, from where”.</p>`,
+  q:"Default port for HTTPS?",opts:["80","443","8080"],a:1,hint:"HTTP is 80, the secure one is different."},
+ {id:"url",d:"network",spot:1,xp:150,title:"What Happens When You Type a URL?",
+  lesson:`<ol><li><b>DNS</b> turns <code>example.com</code> into an IP address.</li>
+<li>Your browser opens a <b>TCP</b> connection to it (port 443).</li>
+<li>A <b>TLS</b> handshake sets up encryption.</li>
+<li>An <b>HTTP</b> request goes out: <code>GET /</code></li>
+<li>The server responds and the browser renders the page.</li></ol>
+<p>Every “the site is down” ticket breaks at one of these steps.</p>`,
+  q:"Which system turns a domain name into an IP address?",opts:["DHCP","DNS","NAT"],a:1,hint:"Step 1."},
+ {id:"cloud",d:"cloud",spot:0,xp:150,title:"IaaS vs PaaS vs SaaS (Pizza Edition)",
+  lesson:`<ul><li><b>IaaS</b>: you rent the kitchen and cook everything yourself. (Azure VMs, AWS EC2)</li>
+<li><b>PaaS</b>: you bring the toppings; they handle the oven. (Azure App Service, Heroku)</li>
+<li><b>SaaS</b>: the pizza is delivered. (Gmail, Microsoft 365)</li></ul>
+<p>The further down the list, the less you manage, and the less you control.</p>`,
+  q:"Gmail is an example of…",opts:["IaaS","PaaS","SaaS"],a:2,hint:"You just use it, nothing to manage."},
+ {id:"phish",d:"security",spot:0,xp:150,title:"Spot the Phish",
+  lesson:`<p>Red flags in an email:</p>
+<ul><li><b>Urgency</b>: “Your account closes in 1 hour!”</li>
+<li><b>Sender domain doesn't match</b>: <code>micros0ft-support.co</code></li>
+<li><b>Link text ≠ real link</b>: hover before you click.</li>
+<li>Asks for passwords or one-time codes.</li></ul>
+<p>Your safety net: <b>MFA</b>. A stolen password alone won't open the door.</p>`,
+  q:"A password leaked. What stops the attacker from logging in?",opts:["A longer username","Multi-factor authentication","Clearing the browser cache"],a:1,hint:"The safety net at the end of the lesson."},
+ {id:"prompt",d:"ai",spot:0,xp:200,title:"Prompting Like an Engineer",
+  lesson:`<p>Treat an AI like a smart new colleague with zero context.</p>
+<pre>Role:    You are a Linux sysadmin.
+Context: Ubuntu 24.04 server, disk is 95% full.
+Task:    Give me commands to find the biggest folders.
+Format:  Numbered steps, explain each command.</pre>
+<p>Context and a clear format beat clever wording.</p>`,
+  q:"What usually improves an AI answer the most?",opts:["Writing in ALL CAPS","Giving context and the format you want","Asking the same thing twice"],a:1,hint:"Look at the template."},
+];
+MISSIONS.forEach(m=>{ if(!m.pos) m.pos = spots(DIST[m.d])[m.spot]; });
 
-const COMMANDS = {
-  help: () => print(
-`<span class="c">available commands</span>
-  whoami      who is behind this page
-  ls repos    list my latest repositories
-  open &lt;n&gt;    open repo number n
-  stack       tools & tech I use
-  youtube     open my channel
-  contact     how to reach me
-  sudo        try it 😉
-  clear       clear the screen`),
-  whoami: () => print(
-`<span class="p">Nivi</span> — IT Engineer.
-I spend my days keeping systems alive and my evenings figuring out how they work.
-This GitHub is my public lab notebook: scripts, guides and code from every video
-on <a href="${YOUTUBE}" target="_blank">YouTube @niviandbeyond</a>.`),
-  stack: () => print(
-`<span class="c">os</span>        Linux · Windows Server
-<span class="c">scripting</span> PowerShell · Bash · Python
-<span class="c">cloud</span>     Azure · AWS
-<span class="c">ops</span>       Git · GitHub Actions · Docker · Kubernetes
-<span class="c">editor</span>    VS Code`),
-  youtube: () => { print(`opening <a href="${YOUTUBE}" target="_blank">${YOUTUBE}</a> …`); window.open(YOUTUBE,"_blank","noopener"); },
-  contact: () => print(
-`youtube  <a href="${YOUTUBE}" target="_blank">@niviandbeyond</a>
-github   <a href="https://github.com/${GITHUB_USER}" target="_blank">github.com/${GITHUB_USER}</a>
-issues   questions about a repo? open an Issue on it — I read them all.`),
-  sudo: () => print(`<span class="r">nivi is not in the sudoers file. This incident will be reported.</span> <span class="d">(just kidding — try 'help')</span>`),
-  clear: () => { out.innerHTML=""; },
-  ls: (arg) => {
-    if (arg !== "repos") return print(`<span class="d">repos/  notes/  labs/  videos/   — try 'ls repos'</span>`);
-    if (!repos.length) return print(`<span class="w">no public repos yet (or GitHub API rate-limited). check back soon!</span>`);
-    repos.slice(0,10).forEach((r,i)=>print(`<span class="d">${String(i+1).padStart(2," ")}</span>  <a href="${esc(r.html_url)}" target="_blank">${esc(r.name)}</a>  <span class="d">★${r.stargazers_count} ${esc(r.language||"")}</span>`));
-    print(`<span class="d">tip: 'open 1' opens the first repo</span>`);
-  },
-  open: (arg) => {
-    const r = repos[parseInt(arg,10)-1];
-    if (!r) return print(`<span class="r">no repo #${esc(arg)}. run 'ls repos' first.</span>`);
-    print(`opening ${esc(r.name)} …`); window.open(r.html_url,"_blank","noopener");
-  },
-};
+const TIPS = [
+  "Every lesson ends with a quick test. Pass it to earn <b>XP</b>.",
+  "Tap anywhere on the map and the <b>GPS</b> drives you there.",
+  "Blue markers are <b>side jobs</b>: real repos from GitHub.",
+  "Tune into <b>NB·FM</b> (bottom right) for the full videos on YouTube.",
+  "Your progress is saved in this browser. Come back any time.",
+];
 
-function run(raw){
-  const line = raw.trim(); if(!line) return;
-  print(`<span class="p">nivi@beyond:~$</span> ${esc(line)}`);
-  const [name, ...rest] = line.split(/\s+/);
-  const fn = COMMANDS[name.toLowerCase()];
-  fn ? fn(rest.join(" ")) : print(`<span class="r">command not found: ${esc(name)}</span> <span class="d">— type 'help'</span>`);
+/* =================== SAVE =================== */
+const SAVE_KEY = "nb-academy-v1";
+let S = {xp:0, done:[], jobs:[]};
+try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")); } catch(e){}
+const persist = ()=>{ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} };
+const LV_XP = 300;
+const level = ()=>Math.floor(S.xp/LV_XP)+1;
+
+/* =================== HELPERS =================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dist = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const angNorm = a=>{ while(a>Math.PI)a-=2*Math.PI; while(a<-Math.PI)a+=2*Math.PI; return a; };
+function rng(seed){ let s=seed%2147483647; if(s<=0)s+=2147483646; return ()=>(s=s*16807%2147483647)/2147483647; }
+const onRoad = (x,y)=> x>=0 && y>=0 && x<=WW && y<=WH && ((x%B)<R || (y%B)<R);
+const okPos = (x,y)=> [[0,0],[11,0],[-11,0],[0,11],[0,-11]].every(([a,b])=>onRoad(x+a,y+b));
+
+/* =================== CANVAS =================== */
+const cv = $("#game"), ctx = cv.getContext("2d");
+const mini = $("#mini"), mctx = mini.getContext("2d");
+let W, H, DPR, ZOOM;
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; cv.style.width = W+"px"; cv.style.height = H+"px";
+  ZOOM = clamp(Math.min(W,H)/760, .55, 1.1);
+}
+addEventListener("resize", resize); resize();
+
+/* ---- static city layer (drawn once) ---- */
+const stat = document.createElement("canvas"); stat.width = WW; stat.height = WH;
+const PARKS = new Set(["0,3","3,1","5,2"]);
+const districtAt = (c,r)=>DISTRICTS.find(d=>c>=d.c&&c<d.c+2&&r>=d.r&&r<d.r+2);
+function buildStatic(){
+  const g = stat.getContext("2d");
+  g.fillStyle = "#24282f"; g.fillRect(0,0,WW,WH);
+  for(let c=0;c<COLS;c++) for(let r=0;r<ROWS;r++){
+    const d = districtAt(c,r), x0 = c*B+R, y0 = r*B+R, S2 = B-R, rnd = rng(c*977+r*131+7);
+    g.fillStyle = "#3b414c"; g.fillRect(x0,y0,S2,S2);                 // sidewalk
+    if(PARKS.has(c+","+r)){
+      g.fillStyle = "#1f4a33"; g.fillRect(x0+12,y0+12,S2-24,S2-24);
+      g.strokeStyle = "#c9b27a55"; g.lineWidth = 10; g.beginPath(); g.moveTo(x0+12,y0+S2/2); g.quadraticCurveTo(x0+S2/2,y0+S2*0.2,x0+S2-12,y0+S2/2); g.stroke();
+      for(let k=0;k<26;k++){ const tx=x0+28+rnd()*(S2-56), ty=y0+28+rnd()*(S2-56), tr=9+rnd()*10;
+        g.fillStyle="#0006"; g.beginPath(); g.arc(tx+5,ty+5,tr,0,7); g.fill();
+        g.fillStyle=["#2f7a4f","#3c8f5c","#276b44"][k%3]; g.beginPath(); g.arc(tx,ty,tr,0,7); g.fill(); }
+      continue;
+    }
+    g.fillStyle = "#171a20"; g.fillRect(x0+12,y0+12,S2-24,S2-24);
+    const IN = S2-24, sx = IN*(.35+rnd()*.3), sy = IN*(.35+rnd()*.3);
+    let cells = [[0,0,sx,sy],[sx,0,IN-sx,sy],[0,sy,sx,IN-sy],[sx,sy,IN-sx,IN-sy]];
+    if(rnd()<.35) cells.splice(0,2,[0,0,IN,sy]);
+    if(rnd()<.25) cells.splice(cells.length-2,2,[0,sy,IN,IN-sy]);
+    for(const [cx,cy,cw,ch] of cells){
+      const bx=x0+12+cx+7, by=y0+12+cy+7, bw=cw-14, bh=ch-14, h=8+rnd()*24;
+      g.fillStyle="rgba(0,0,0,.55)"; g.fillRect(bx+h*.6,by+h*.6,bw,bh);
+      g.fillStyle="#2a2f39"; g.fillRect(bx,by,bw,bh);
+      g.globalAlpha=.16+rnd()*.22; g.fillStyle=d.color; g.fillRect(bx,by,bw,bh); g.globalAlpha=1;
+      g.strokeStyle=d.color+"88"; g.lineWidth=2; g.strokeRect(bx+1,by+1,bw-2,bh-2);
+      g.fillStyle="#ffffff14"; g.fillRect(bx+4,by+4,bw-8,6);
+      for(let k=0;k<3;k++){ g.fillStyle="#ffffff22"; g.fillRect(bx+10+rnd()*(bw-34),by+14+rnd()*(bh-34),14,10); }
+      if(bw>110&&bh>110&&rnd()<.45){ const hx=bx+bw/2,hy=by+bh/2; g.strokeStyle="#ffffff55"; g.lineWidth=3; g.beginPath(); g.arc(hx,hy,24,0,7); g.stroke();
+        g.fillStyle="#ffffff55"; g.font="bold 26px Rajdhani"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("H",hx,hy+1); }
+    }
+  }
+  // lane markings + crosswalks
+  g.setLineDash([22,18]); g.strokeStyle="#ffd76a55"; g.lineWidth=3;
+  for(let i=0;i<=COLS;i++){ g.beginPath(); g.moveTo(i*B+R/2,0); g.lineTo(i*B+R/2,WH); g.stroke(); }
+  for(let j=0;j<=ROWS;j++){ g.beginPath(); g.moveTo(0,j*B+R/2); g.lineTo(WW,j*B+R/2); g.stroke(); }
+  g.setLineDash([]); g.fillStyle="#24282f";
+  for(let i=0;i<=COLS;i++) for(let j=0;j<=ROWS;j++) g.fillRect(i*B+4,j*B+4,R-8,R-8);
+  g.fillStyle="#ffffff30";
+  for(let i=0;i<=COLS;i++) for(let j=0;j<=ROWS;j++){ const x=i*B, y=j*B;
+    for(let k=0;k<6;k++){ g.fillRect(x+8+k*12,y-14,7,12); g.fillRect(x+8+k*12,y+R+2,7,12); g.fillRect(x-14,y+8+k*12,12,7); g.fillRect(x+R+2,y+8+k*12,12,7); } }
+  // district names
+  g.textAlign="center"; g.textBaseline="middle";
+  for(const d of DISTRICTS){ const x=(d.c+1)*B+R/2, y=(d.r+1)*B+R/2;
+    g.font="64px Anton"; g.lineWidth=10; g.strokeStyle="#000a"; g.strokeText(d.name,x,y-150); g.fillStyle=d.color; g.globalAlpha=.85; g.fillText(d.name,x,y-150); g.globalAlpha=1;
+    g.font="bold 24px Rajdhani"; g.fillStyle="#fff"; g.strokeStyle="#000"; g.lineWidth=6; g.strokeText("— "+d.tag+" —",x,y-104); g.fillText("— "+d.tag+" —",x,y-104); }
+  g.font="40px Anton"; g.lineWidth=8; g.strokeStyle="#000"; g.strokeText("HQ",SPAWN.x,SPAWN.y-70); g.fillStyle=HQ.color; g.fillText("HQ",SPAWN.x,SPAWN.y-70);
 }
 
-const history=[]; let hi=0;
-cmd.addEventListener("keydown", e=>{
-  if(e.key==="Enter"){ history.push(cmd.value); hi=history.length; run(cmd.value); cmd.value=""; }
-  else if(e.key==="ArrowUp"&&hi>0){ cmd.value=history[--hi]; e.preventDefault(); }
-  else if(e.key==="ArrowDown"){ cmd.value = hi<history.length-1 ? history[++hi] : (hi=history.length,""); }
+/* =================== ENTITIES =================== */
+const car = {x:SPAWN.x, y:SPAWN.y, a:0, v:0, route:[], target:null};
+const keys = {};
+const NPC = [];
+{ const r = rng(42), cols=["#e9eef5","#ff5d5d","#4dd0e1","#9fa8ff","#2b2f36","#ffb347","#7cffb2"];
+  for(let i=0;i<18;i++){ const vert=r()<.5, idx=Math.floor(r()*((vert?COLS:ROWS)+1)), dir=r()<.5?1:-1;
+    NPC.push({vert,dir,base:idx*B+R/2+(vert?-dir*18:dir*18),p:r()*(vert?WH:WW),sp:70+r()*90,col:cols[i%cols.length]}); } }
+
+let markers = [];
+function buildMarkers(jobs=[]){
+  markers = MISSIONS.map(m=>({x:m.pos.x,y:m.pos.y,type:"mission",ref:m}));
+  const used = new Set(MISSIONS.map(m=>m.pos.x+","+m.pos.y));
+  const free = {}; DISTRICTS.forEach(d=>free[d.id]=spots(d).filter(p=>!used.has(p.x+","+p.y)));
+  const anyFree = ()=>{ for(const d of DISTRICTS) if(free[d.id].length) return free[d.id].shift(); return null; };
+  for(const j of jobs){ const p = (free[j.district]||[]).shift() || anyFree(); if(!p) break; markers.push({x:p.x,y:p.y,type:"job",ref:j}); }
+}
+buildMarkers();
+
+/* =================== ROUTING (GPS) =================== */
+const rc = v=>Math.round((v-R/2)/B)*B+R/2;
+function snap(p){
+  const x=clamp(p.x,R/2,WW-R/2), y=clamp(p.y,R/2,WH-R/2);
+  const a={x:clamp(rc(x),R/2,WW-R/2),y}, b={x,y:clamp(rc(y),R/2,WH-R/2)};
+  return dist({x,y},a)<dist({x,y},b)?a:b;
+}
+function ends(p){
+  const out=[], ix=v=>clamp(Math.floor((v-R/2)/B),0,COLS), iy=v=>clamp(Math.floor((v-R/2)/B),0,ROWS);
+  if(Math.abs(p.y-rc(p.y))<R/2){ const i=ix(p.x); out.push({x:i*B+R/2,y:rc(p.y)},{x:Math.min(i+1,COLS)*B+R/2,y:rc(p.y)}); }
+  if(Math.abs(p.x-rc(p.x))<R/2){ const j=iy(p.y); out.push({x:rc(p.x),y:j*B+R/2},{x:rc(p.x),y:Math.min(j+1,ROWS)*B+R/2}); }
+  return out.length?out:[{x:rc(p.x),y:rc(p.y)}];
+}
+function route(from,to){
+  to = snap(to);
+  const sameH = Math.abs(from.y-to.y)<R/2 && Math.abs(to.y-rc(to.y))<4 && Math.abs(from.y-rc(from.y))<R/2;
+  const sameV = Math.abs(from.x-to.x)<R/2 && Math.abs(to.x-rc(to.x))<4 && Math.abs(from.x-rc(from.x))<R/2;
+  if(sameH||sameV) return [to];
+  let best=null, bc=1e9;
+  for(const a of ends(from)) for(const b of ends(to)){
+    const c=dist(from,a)+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+dist(b,to);
+    if(c<bc){bc=c;best=[a,b];} }
+  const [a,b]=best, pts=[a,{x:b.x,y:a.y},b,to], out=[];
+  let prev=from; for(const p of pts){ if(dist(prev,p)>2){ out.push(p); prev=p; } }
+  return out;
+}
+function gpsTo(p, marker=null){ car.route = route(car, p); car.target = marker; }
+
+/* =================== INPUT =================== */
+addEventListener("keydown", e=>{
+  if($("#title").style.display!=="none" && (e.code==="Enter"||e.code==="Space")){ start(); return; }
+  if(e.code==="Escape"){ closeAll(); return; }
+  if(anyOpen()) return;
+  keys[e.code]=true;
+  if(e.code==="KeyM"){ openMenu("missions"); }
+  if((e.code==="KeyE"||e.code==="Enter"||e.code==="Space") && near){ openMarker(near); e.preventDefault(); }
+  if(e.code.startsWith("Arrow")) e.preventDefault();
 });
-document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{run(c.textContent);cmd.focus();}));
-$(".term").addEventListener("click",()=>cmd.focus());
+addEventListener("keyup", e=>{ keys[e.code]=false; });
+let cam = {x:SPAWN.x, y:SPAWN.y};
+cv.addEventListener("pointerdown", e=>{
+  if(!playing || anyOpen()) return;
+  const w = {x:(e.clientX-W/2)/ZOOM+cam.x, y:(e.clientY-H/2)/ZOOM+cam.y};
+  const m = markers.find(m=>dist(m,w)<46);
+  if(m){ if(dist(m,car)<60) openMarker(m); else { gpsTo(m,m); toast("GPS SET: "+(m.ref.title||m.ref.name)); } }
+  else gpsTo(w);
+});
+mini.addEventListener("pointerdown", e=>{
+  if(!playing||anyOpen()) return; const r=mini.getBoundingClientRect();
+  gpsTo({x:(e.clientX-r.left)/r.width*WW, y:(e.clientY-r.top)/r.height*WH});
+});
+$("#act").addEventListener("click", ()=>near&&openMarker(near));
 
-async function boot(){
-  const lines = [
-    ["[  OK  ] Mounted /home/nivi/curiosity","p"],
-    ["[  OK  ] Started it-engineer.service","p"],
-    ["[  OK  ] Linked channel youtube.com/@niviandbeyond","p"],
-    ["[ WAIT ] Fetching repositories from GitHub…","w"],
-  ];
-  for (const [t,c] of lines){ print(t,c); await sleep(260); }
-  await loadRepos();
-  print(`[  OK  ] ${repos.length} public repos indexed`,"p");
-  print(`\nWelcome! Type <span class="c">help</span> or tap a command below.`);
+/* =================== UPDATE =================== */
+let near = null, playing = false;
+function update(dt){
+  const up=keys.ArrowUp||keys.KeyW, dn=keys.ArrowDown||keys.KeyS, lf=keys.ArrowLeft||keys.KeyA, rt=keys.ArrowRight||keys.KeyD;
+  if(up||dn||lf||rt){ car.route=[]; car.target=null; }
+  const auto = car.route.length>0;
+  if(auto){
+    const t=car.route[0], d=dist(car,t);
+    if(d<16){ car.route.shift(); if(!car.route.length){ car.v*=.3; if(car.target){ const m=car.target; car.target=null; openMarker(m); } } }
+    else { const diff=angNorm(Math.atan2(t.y-car.y,t.x-car.x)-car.a);
+      car.a += clamp(diff,-9*dt,9*dt);
+      const want = Math.min(330*(1-Math.min(1,Math.abs(diff)/1.3)*.85), 70+d*1.6);
+      car.v += clamp(want-car.v,-900*dt,420*dt); }
+  } else {
+    if(up) car.v += 420*dt; if(dn) car.v -= (car.v>0?700:260)*dt;
+    if(!up&&!dn) car.v *= Math.pow(.25,dt);
+    car.v = clamp(car.v,-150,340);
+    const st = (rt?1:0)-(lf?1:0); car.a += st*3*dt*clamp(car.v/110,-1,1);
+  }
+  const nx=car.x+Math.cos(car.a)*car.v*dt, ny=car.y+Math.sin(car.a)*car.v*dt;
+  if(auto||okPos(nx,ny)){ car.x=nx; car.y=ny; }
+  else if(okPos(nx,car.y)){ car.x=nx; car.v*=.92; }
+  else if(okPos(car.x,ny)){ car.y=ny; car.v*=.92; }
+  else car.v*=-.3;
+  car.x=clamp(car.x,0,WW); car.y=clamp(car.y,0,WH);
+  for(const n of NPC){ n.p+=n.dir*n.sp*dt; const L=n.vert?WH:WW; if(n.p>L+40)n.p=-40; if(n.p<-40)n.p=L+40; }
+  cam.x += (car.x-cam.x)*Math.min(1,dt*5); cam.y += (car.y-cam.y)*Math.min(1,dt*5);
+  // nearest marker
+  let nm=null, nd=1e9; for(const m of markers){ const d=dist(m,car); if(d<58&&d<nd){nd=d;nm=m;} }
+  if(nm!==near){ near=nm; const b=$("#act");
+    if(near){ b.style.display="block"; b.textContent = near.type==="mission" ? `▶ START: ${near.ref.title}` : `▶ CHECK OUT: ${near.ref.name}`; }
+    else b.style.display="none"; setObjective(); }
 }
 
-function kindOf(name){
-  const n=name.toLowerCase();
-  if(n.startsWith("toolbox")) return "toolbox";
-  if(n.startsWith("notes")) return "notes";
-  if(n.startsWith("lab")) return "lab";
-  if(n.startsWith("video")) return "video";
-  return "";
+/* =================== DRAW =================== */
+function drawCar(g,x,y,a,col,w=36,h=19,player=false){
+  g.save(); g.translate(x,y); g.rotate(a);
+  if(player && Math.abs(car.v)>20){ const gr=g.createLinearGradient(w/2,0,w/2+120,0); gr.addColorStop(0,"#fff6c255"); gr.addColorStop(1,"#fff6c200");
+    g.fillStyle=gr; g.beginPath(); g.moveTo(w/2,-h/2+3); g.lineTo(w/2+120,-40); g.lineTo(w/2+120,40); g.lineTo(w/2,h/2-3); g.fill(); }
+  g.fillStyle="#0007"; g.fillRect(-w/2+4,-h/2+4,w,h);
+  g.fillStyle=col; g.beginPath(); g.roundRect(-w/2,-h/2,w,h,5); g.fill();
+  g.fillStyle="#0b1622"; g.fillRect(w*.08,-h/2+3,w*.22,h-6); g.fillRect(-w*.38,-h/2+3,w*.14,h-6);
+  if(player){ g.fillStyle="#000"; g.fillRect(-w*.12,-h/2,4,h); g.fillRect(-w*.12+8,-h/2,4,h); }
+  g.fillStyle="#fff8c8"; g.fillRect(w/2-3,-h/2+2,3,4); g.fillRect(w/2-3,h/2-6,3,4);
+  g.fillStyle="#ff4d4d"; g.fillRect(-w/2,-h/2+2,3,4); g.fillRect(-w/2,h/2-6,3,4);
+  g.restore();
+}
+function drawWorld(t){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle="#0a2236"; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(W/2-cam.x*ZOOM),DPR*(H/2-cam.y*ZOOM));
+  // water ripples
+  ctx.strokeStyle="#ffffff0d"; ctx.lineWidth=2;
+  for(let k=0;k<30;k++){ const wx=((k*397)%3400)-460, wy=((k*263)%2600)-460+Math.sin(t+k)*6;
+    if(wx>-20&&wx<WW+20&&wy>-20&&wy<WH+20) continue; ctx.beginPath(); ctx.moveTo(wx,wy); ctx.quadraticCurveTo(wx+20,wy-6,wx+40,wy); ctx.stroke(); }
+  ctx.fillStyle="#c9b27a"; ctx.fillRect(-14,-14,WW+28,WH+28);
+  ctx.drawImage(stat,0,0);
+  // route
+  if(car.route.length){ ctx.strokeStyle="#5ef2c2"; ctx.globalAlpha=.75; ctx.lineWidth=10; ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath(); ctx.moveTo(car.x,car.y); car.route.forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); ctx.globalAlpha=1; }
+  // markers
+  for(const m of markers){
+    const done = m.type==="mission" ? S.done.includes(m.ref.id) : S.jobs.includes(m.ref.name);
+    const col = m.type==="mission" ? (done?"#7d8794":"#ffcc33") : (done?"#7d8794":"#4db8ff");
+    const p = 1+Math.sin(t*4+m.x)*.12;
+    ctx.globalAlpha=.25; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(m.x,m.y,38*p,0,7); ctx.fill(); ctx.globalAlpha=1;
+    ctx.lineWidth=4; ctx.strokeStyle="#000"; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(m.x,m.y,20,0,7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#000"; ctx.font="bold 22px Rajdhani"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(done?"✓":(m.type==="mission"?"★":"{ }"), m.x, m.y+1);
+    if(dist(m,car)<330){ const label=(m.type==="mission"?m.ref.title:m.ref.name);
+      ctx.font="bold 17px Rajdhani"; const tw=ctx.measureText(label).width+16;
+      ctx.fillStyle="#000c"; ctx.fillRect(m.x-tw/2,m.y-58,tw,24); ctx.fillStyle=col; ctx.fillText(label,m.x,m.y-45); }
+  }
+  for(const n of NPC){ const x=n.vert?n.base:n.p, y=n.vert?n.p:n.base, a=n.vert?(n.dir>0?Math.PI/2:-Math.PI/2):(n.dir>0?0:Math.PI);
+    if(Math.abs(x-cam.x)<W/ZOOM&&Math.abs(y-cam.y)<H/ZOOM) drawCar(ctx,x,y,a,n.col,32,17); }
+  drawCar(ctx,car.x,car.y,car.a,"#ffcc33",38,20,true);
+}
+function drawMini(){
+  const sx=mini.width/WW, sy=mini.height/WH;
+  mctx.setTransform(1,0,0,1,0,0); mctx.drawImage(stat,0,0,mini.width,mini.height);
+  mctx.fillStyle="#0005"; mctx.fillRect(0,0,mini.width,mini.height);
+  mctx.setTransform(sx,0,0,sy,0,0);
+  if(car.route.length){ mctx.strokeStyle="#5ef2c2"; mctx.lineWidth=40; mctx.beginPath(); mctx.moveTo(car.x,car.y); car.route.forEach(p=>mctx.lineTo(p.x,p.y)); mctx.stroke(); }
+  for(const m of markers){ const done=m.type==="mission"?S.done.includes(m.ref.id):S.jobs.includes(m.ref.name);
+    mctx.fillStyle=done?"#7d8794":(m.type==="mission"?"#ffcc33":"#4db8ff"); mctx.beginPath(); mctx.arc(m.x,m.y,46,0,7); mctx.fill(); }
+  mctx.save(); mctx.translate(car.x,car.y); mctx.rotate(car.a); mctx.fillStyle="#fff"; mctx.strokeStyle="#000"; mctx.lineWidth=14;
+  mctx.beginPath(); mctx.moveTo(80,0); mctx.lineTo(-55,-50); mctx.lineTo(-30,0); mctx.lineTo(-55,50); mctx.closePath(); mctx.stroke(); mctx.fill(); mctx.restore();
 }
 
+/* =================== HUD =================== */
+function renderHUD(){
+  const lv=level(); $("#lvl").textContent=lv; $("#xpfill").style.width=((S.xp%LV_XP)/LV_XP*100)+"%";
+  const n=MISSIONS.filter(m=>S.done.includes(m.id)).length, st=Math.round(n/MISSIONS.length*5);
+  $("#stars").innerHTML="<b>"+"★".repeat(st)+"</b>"+"★".repeat(5-st);
+  $("#lessonsCt").textContent=`${n}/${MISSIONS.length} LESSONS`;
+}
+function setObjective(){
+  const o=$("#obj"), left=MISSIONS.filter(m=>!S.done.includes(m.id));
+  if(near) o.innerHTML="";
+  else if(!left.length) o.innerHTML="🏆 <span>All lessons cleared!</span> Check the side jobs, and new lessons drop with every video.";
+  else o.innerHTML=`Drive to a <span>★</span> to start a lesson · <span>${left.length}</span> left · tap the map for GPS`;
+}
+setInterval(()=>{ const d=new Date(); $("#clock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); },1000);
+let toastT; function toast(s){ const t=$("#toast"); t.textContent=s; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),1800); }
+function banner(m,s,col){ const b=$("#banner"); $("#bm").textContent=m; $("#bm").style.color=col||"var(--gold)"; $("#bs").textContent=s; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); }
+function addXP(n){ const before=level(); S.xp+=n; persist(); renderHUD(); setObjective();
+  if(level()>before) setTimeout(()=>banner("LEVEL UP!","NOW LEVEL "+level(),"#5ef2c2"),2700); }
+
+/* =================== MODALS =================== */
+const anyOpen = ()=>$("#modal").classList.contains("on")||$("#menu").classList.contains("on");
+function closeAll(){ $("#modal").classList.remove("on"); $("#menu").classList.remove("on"); for(const k in keys) keys[k]=false; }
+document.addEventListener("click", e=>{ const c=e.target.closest("[data-close]"); if(c) $("#"+c.dataset.close).classList.remove("on"); });
+["modal","menu"].forEach(id=>$("#"+id).addEventListener("pointerdown",e=>{ if(e.target.id===id) closeAll(); }));
+
+function openMarker(m){ car.v=0; car.route=[]; m.type==="mission" ? openMission(m.ref) : openJob(m.ref); }
+function openMission(m){
+  const d = m.d==="hq"?HQ:DIST[m.d], done=S.done.includes(m.id), repo=repoFor(m);
+  $("#mcard").innerHTML = `<button class="x" data-close="modal">×</button>
+    <span class="mtag" style="--c:${d.color}">${d.name} · ${d.tag}</span>
+    <h2>${m.title}</h2><div class="lesson">${m.lesson}</div>
+    <div class="mbtns">
+      <button class="btn" id="qb">${done?"↻ RETAKE TEST":"📝 TAKE THE TEST · +"+m.xp+" XP"}</button>
+      <a class="btn y" href="${YT}" target="_blank" rel="noopener">▶ WATCH ON YOUTUBE</a>
+      ${repo?`<a class="btn g" href="${esc(repo.html_url)}" target="_blank" rel="noopener">⌥ CODE: ${esc(repo.name)}</a>`:""}
+    </div><div id="quiz"></div>`;
+  $("#modal").classList.add("on");
+  $("#qb").onclick = ()=>{
+    const order=m.opts.map((_,i)=>i).sort(()=>Math.random()-.5);
+    $("#quiz").innerHTML = `<div class="q">${esc(m.q)}</div>`+order.map(i=>`<button class="opt" data-i="${i}">${esc(m.opts[i])}</button>`).join("")+`<div class="hint" id="hint"></div>`;
+    $("#quiz").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(+b.dataset.i===m.a){ b.classList.add("ok");
+        const first=!S.done.includes(m.id);
+        if(first){ S.done.push(m.id); persist(); }
+        setTimeout(()=>{ closeAll(); banner("LESSON CLEARED", first?`+${m.xp} XP · ${m.title.toUpperCase()}`:"STILL GOT IT 😎"); if(first) addXP(m.xp); },500);
+      } else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); $("#hint").textContent="Not quite. Hint: "+m.hint; }
+    });
+    $("#quiz").scrollIntoView({behavior:"smooth",block:"nearest"});
+  };
+}
+function openJob(r){
+  const d=DIST[r.district]||HQ, done=S.jobs.includes(r.name);
+  $("#mcard").innerHTML = `<button class="x" data-close="modal">×</button>
+    <span class="mtag" style="--c:#4db8ff">SIDE JOB · ${d.name}</span>
+    <h2>${esc(r.name)}</h2>
+    <div class="lesson"><p>${esc(r.description||"A repo from the lab. Open it to see what's inside.")}</p>
+    <p style="color:var(--dim)">★ ${r.stargazers_count} · ${esc(r.language||"mixed")} · updated ${new Date(r.pushed_at).toLocaleDateString()}</p></div>
+    <div class="mbtns"><a class="btn" id="jb" href="${esc(r.html_url)}" target="_blank" rel="noopener">⌥ OPEN REPO ${done?"":"· +50 XP"}</a></div>`;
+  $("#modal").classList.add("on");
+  $("#jb").onclick=()=>{ if(!S.jobs.includes(r.name)){ S.jobs.push(r.name); persist(); closeAll(); banner("SIDE JOB DONE","+50 XP · "+r.name.toUpperCase(),"#4db8ff"); addXP(50); } };
+}
+function openMenu(tab){ $("#menu").classList.add("on"); showTab(tab); }
+$("#openMenu").addEventListener("click",()=>openMenu("missions"));
+$("#tabs").addEventListener("click",e=>{ const t=e.target.closest(".tab"); if(t) showTab(t.dataset.tab); });
+function showTab(tab){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
+  const body=$("#tabBody");
+  if(tab==="missions"){
+    body.innerHTML = MISSIONS.map(m=>{ const d=m.d==="hq"?HQ:DIST[m.d], done=S.done.includes(m.id);
+      return `<div class="row"><span class="dot" style="background:${d.color}"></span><div class="t">${m.title}<small>${d.name} · +${m.xp} XP</small></div>
+      ${done?'<span class="done">✓ CLEARED</span>':""}
+      <button class="btn g mini" data-gps="${m.id}">GPS</button><button class="btn mini" data-open="${m.id}">OPEN</button></div>`; }).join("");
+  } else if(tab==="repos"){
+    const jobs=markers.filter(m=>m.type==="job");
+    body.innerHTML = jobs.length ? jobs.map(m=>{ const r=m.ref, d=DIST[r.district]||HQ;
+      return `<div class="row"><span class="dot" style="background:#4db8ff"></span><div class="t">${esc(r.name)}<small>${d.name} · ${esc(r.description||"")}</small></div>
+      ${S.jobs.includes(r.name)?'<span class="done">✓</span>':""}<button class="btn g mini" data-gpsj="${esc(r.name)}">GPS</button><a class="btn mini" href="${esc(r.html_url)}" target="_blank" rel="noopener">OPEN</a></div>`; }).join("")
+      : `<p class="lesson">New repos land here as side jobs automatically. <a href="https://github.com/${GH_USER}" target="_blank" rel="noopener">See GitHub →</a></p>`;
+  } else if(tab==="about"){
+    body.innerHTML = `<div class="lesson"><p><b>Nivi</b> is an IT engineer. Days keeping systems alive, nights figuring out how they really work.</p>
+      <p>This city is the classroom: every district is a topic, every ★ is a 2-minute lesson with a test at the end, and every repo on
+      <a href="https://github.com/${GH_USER}" target="_blank" rel="noopener">GitHub</a> becomes a side job on the map.</p>
+      <p>The full stories are on YouTube. <b>Learn it. Break it. Fix it. Share it.</b></p></div>
+      <div class="mbtns"><a class="btn y" href="${YT}" target="_blank" rel="noopener">▶ SUBSCRIBE @niviandbeyond</a><a class="btn g" href="https://github.com/${GH_USER}" target="_blank" rel="noopener">⌥ GITHUB</a>
+      <button class="btn g" id="resetBtn">↺ RESET PROGRESS</button></div>`;
+    $("#resetBtn").onclick=()=>{ S={xp:0,done:[],jobs:[]}; persist(); renderHUD(); setObjective(); toast("PROGRESS RESET"); showTab("about"); };
+  } else {
+    body.innerHTML = `<div class="lesson"><table>
+      <tr><td><kbd>W A S D</kbd> / arrows</td><td>Drive</td></tr>
+      <tr><td><kbd>E</kbd> / <kbd>Enter</kbd></td><td>Start a lesson at a marker</td></tr>
+      <tr><td>Click / tap map</td><td>Set GPS and auto-drive</td></tr>
+      <tr><td>Tap the minimap</td><td>GPS anywhere</td></tr>
+      <tr><td><kbd>M</kbd></td><td>This menu</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table>
+      <p>★ gold = lesson · { } blue = side job (a GitHub repo) · ✓ grey = done</p></div>`;
+  }
+  body.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ closeAll(); openMission(MISSIONS.find(m=>m.id===b.dataset.open)); });
+  body.querySelectorAll("[data-gps]").forEach(b=>b.onclick=()=>{ const mk=markers.find(m=>m.ref.id===b.dataset.gps); closeAll(); gpsTo(mk,mk); toast("GPS SET"); });
+  body.querySelectorAll("[data-gpsj]").forEach(b=>b.onclick=()=>{ const mk=markers.find(m=>m.type==="job"&&m.ref.name===b.dataset.gpsj); closeAll(); gpsTo(mk,mk); toast("GPS SET"); });
+}
+
+/* =================== GITHUB REPOS → SIDE JOBS =================== */
+let REPOS = [];
+const KW = {script:["script","powershell","bash","python","toolbox","automation","shell"],linux:["linux","ubuntu","debian","penguin","server"],
+  network:["network","dns","packet","cisco","vpn","tcp"],cloud:["cloud","azure","aws","gcp","docker","kube","k8s","terraform"],
+  security:["security","sec","phish","firewall","hardening","mfa"],ai:["ai","llm","gpt","claude","ml","prompt","agent"]};
+function districtFor(r){
+  const hay=(r.name+" "+(r.description||"")+" "+(r.topics||[]).join(" ")).toLowerCase();
+  for(const [id,words] of Object.entries(KW)) if(words.some(w=>new RegExp("(^|[^a-z])"+w+"([^a-z]|$)").test(hay))) return id;
+  return null;
+}
+const repoFor = m => REPOS.find(r=>(r.topics||[]).includes(m.id)) || null;
 async function loadRepos(){
-  const grid=$("#grid");
   try{
-    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(GITHUB_USER)}/repos?sort=updated&per_page=30`);
-    if(!res.ok) throw new Error(res.status);
-    repos = (await res.json()).filter(r=>!r.fork && r.name.toLowerCase()!==GITHUB_USER.toLowerCase() && !r.name.endsWith(".github.io"));
-  }catch(e){ repos=[]; }
-  if(!repos.length){ grid.innerHTML=`<div class="d">First repos are on the way — subscribe on <a style="color:var(--accent2)" href="${YOUTUBE}">YouTube</a> to catch them.</div>`; return; }
-  grid.innerHTML = repos.slice(0,9).map(r=>{
-    const k=kindOf(r.name);
-    return `<a class="card" href="${esc(r.html_url)}" target="_blank" rel="noopener">
-      ${k?`<span class="kind">${k}</span>`:""}
-      <h3>${esc(r.name)}</h3>
-      <p>${esc(r.description||"No description yet.")}</p>
-      <div class="meta"><span>★ ${r.stargazers_count}</span><span>${esc(r.language||"—")}</span><span>${new Date(r.pushed_at).toLocaleDateString()}</span></div>
-    </a>`;}).join("");
+    const res=await fetch(`https://api.github.com/users/${GH_USER}/repos?sort=updated&per_page=40`);
+    if(!res.ok) return;
+    REPOS=(await res.json()).filter(r=>!r.fork && r.name.toLowerCase()!==GH_USER && !r.name.endsWith(".github.io"));
+    REPOS.forEach(r=>r.district=districtFor(r));
+    buildMarkers(REPOS); setObjective();
+  }catch(e){}
 }
 
-/* subtle data-packet animation */
-(function(){
-  const cv=$("#pulse"), cx=cv.getContext("2d"); if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let W,H,ps=[]; const G=42;
-  const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;}; rs(); addEventListener("resize",rs);
-  const spawn=()=>{const h=Math.random()<.5;ps.push({x:h?0:Math.floor(Math.random()*W/G)*G,y:h?Math.floor(Math.random()*H/G)*G:0,h,v:1.5+Math.random()*2.5,l:0});};
-  (function tick(){
-    cx.clearRect(0,0,W,H); if(ps.length<14&&Math.random()<.08) spawn();
-    ps=ps.filter(p=>{ p.h?p.x+=p.v:p.y+=p.v;
-      const g=cx.createLinearGradient(p.h?p.x-80:p.x,p.h?p.y:p.y-80,p.x,p.y);
-      g.addColorStop(0,"transparent");g.addColorStop(1,"#7cffb2aa");
-      cx.strokeStyle=g;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p.h?p.x-80:p.x,p.h?p.y:p.y-80);cx.lineTo(p.x,p.y);cx.stroke();
-      return p.x<W+80&&p.y<H+80;});
-    requestAnimationFrame(tick);
-  })();
+/* =================== TITLE & LOOP =================== */
+(function sky(){
+  const r=rng(9); let s="", x=0;
+  while(x<1000){ const w=30+r()*60, h=60+r()*200; s+=`<rect x="${x}" y="${300-h}" width="${w}" height="${h}" fill="#1a0b2e"/>`;
+    for(let k=0;k<6;k++) if(r()<.5) s+=`<rect x="${x+6+r()*(w-14)}" y="${300-h+10+r()*(h-20)}" width="4" height="6" fill="#ffcc33" opacity=".7"/>`;
+    x+=w+2; }
+  $("#sky").innerHTML=s;
+  let i=0; const tip=()=>{ $("#tip").innerHTML="💡 "+TIPS[i++%TIPS.length]; }; tip(); setInterval(tip,3500);
+  if(S.xp>0) $("#startBtn").textContent=`▶ CONTINUE · LV ${level()}`;
 })();
+function start(){ $("#title").style.display="none"; playing=true; setObjective(); }
+$("#startBtn").onclick=start;
+$("#lessonsBtn").onclick=()=>{ start(); openMenu("missions"); };
 
-boot();
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(playing&&!anyOpen()) update(dt);
+  drawWorld(now/1000); drawMini(); requestAnimationFrame(loop); }
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ buildStatic(); renderHUD(); requestAnimationFrame(loop); loadRepos(); });
 </script>
 </body>
 </html>
