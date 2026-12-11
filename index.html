@@ -28,7 +28,7 @@ a{color:var(--acc)}
 .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#a6ff6b);transition:width .6s}
 #hudR{top:14px;right:18px;text-align:right}
 #clock{font-family:Anton;font-size:30px;letter-spacing:2px}
-#stars{font-size:26px;letter-spacing:2px;color:#ffffff30;-webkit-text-stroke:1px #000}
+#stars{font-size:26px;letter-spacing:2px;color:#ffffff55;-webkit-text-stroke:1px #000}
 #stars b{color:var(--gold)}
 #lessonsCt{font-family:Anton;font-size:22px;color:var(--acc);letter-spacing:1px}
 #obj{bottom:22px;left:50%;transform:translateX(-50%);font-size:20px;text-align:center;max-width:min(92vw,640px);font-weight:700}
@@ -64,7 +64,7 @@ kbd{background:#000;border-radius:4px;padding:0 6px;font-family:"JetBrains Mono"
 .big:hover{transform:translateY(-2px);background:var(--gold)}
 .big.alt{background:#000c;color:#fff;font-size:18px}
 .big.alt:hover{color:#000}
-#tip{position:absolute;bottom:18px;left:0;right:0;font-size:17px;color:#fff;text-shadow:0 2px 0 #000;padding:0 16px}
+#tip{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:92vw;font-size:17px;color:#fff;background:#000c;border-radius:999px;padding:6px 18px}
 #tip b{color:var(--gold)}
 
 /* ---------- Modal / Menu ---------- */
@@ -458,7 +458,7 @@ function update(dt){
   // nearest marker
   let nm=null, nd=1e9; for(const m of markers){ const d=dist(m,car); if(d<58&&d<nd){nd=d;nm=m;} }
   if(nm!==near){ near=nm; const b=$("#act");
-    if(near){ b.style.display="block"; b.textContent = near.type==="mission" ? `▶ START: ${near.ref.title}` : `▶ CHECK OUT: ${near.ref.name}`; }
+    if(near){ b.style.display="block"; b.textContent = near.type==="mission" ? (S.done.includes(near.ref.id)?`↻ REPLAY: `:`▶ START: `)+near.ref.title : `▶ CHECK OUT: ${near.ref.name}`; }
     else b.style.display="none"; setObjective(); }
 }
 
@@ -470,7 +470,7 @@ function drawCar(g,x,y,a,col,w=36,h=19,player=false){
   g.fillStyle="#0007"; g.fillRect(-w/2+4,-h/2+4,w,h);
   g.fillStyle=col; g.beginPath(); g.roundRect(-w/2,-h/2,w,h,5); g.fill();
   g.fillStyle="#0b1622"; g.fillRect(w*.08,-h/2+3,w*.22,h-6); g.fillRect(-w*.38,-h/2+3,w*.14,h-6);
-  if(player){ g.fillStyle="#000"; g.fillRect(-w*.12,-h/2,4,h); g.fillRect(-w*.12+8,-h/2,4,h); }
+  if(player){ g.fillStyle="#fff"; g.fillRect(-w*.12,-h/2,4,h); g.fillRect(-w*.12+8,-h/2,4,h); }
   g.fillStyle="#fff8c8"; g.fillRect(w/2-3,-h/2+2,3,4); g.fillRect(w/2-3,h/2-6,3,4);
   g.fillStyle="#ff4d4d"; g.fillRect(-w/2,-h/2+2,3,4); g.fillRect(-w/2,h/2-6,3,4);
   g.restore();
@@ -503,7 +503,12 @@ function drawWorld(t){
   }
   for(const n of NPC){ const x=n.vert?n.base:n.p, y=n.vert?n.p:n.base, a=n.vert?(n.dir>0?Math.PI/2:-Math.PI/2):(n.dir>0?0:Math.PI);
     if(Math.abs(x-cam.x)<W/ZOOM&&Math.abs(y-cam.y)<H/ZOOM) drawCar(ctx,x,y,a,n.col,32,17); }
-  drawCar(ctx,car.x,car.y,car.a,"#ffcc33",38,20,true);
+  // player: pulsing ring + YOU tag so it never gets lost
+  const pr=26+Math.sin(t*5)*4;
+  ctx.strokeStyle="#ff3d7f"; ctx.lineWidth=4; ctx.globalAlpha=.9; ctx.beginPath(); ctx.arc(car.x,car.y,pr,0,7); ctx.stroke(); ctx.globalAlpha=1;
+  drawCar(ctx,car.x,car.y,car.a,"#ff3d7f",42,22,true);
+  ctx.font="bold 15px Rajdhani"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="#000"; ctx.fillRect(car.x-20,car.y-52,40,20); ctx.fillStyle="#fff"; ctx.fillText("YOU",car.x,car.y-41);
 }
 function drawMini(){
   const sx=mini.width/WW, sy=mini.height/WH;
@@ -513,7 +518,7 @@ function drawMini(){
   if(car.route.length){ mctx.strokeStyle="#5ef2c2"; mctx.lineWidth=40; mctx.beginPath(); mctx.moveTo(car.x,car.y); car.route.forEach(p=>mctx.lineTo(p.x,p.y)); mctx.stroke(); }
   for(const m of markers){ const done=m.type==="mission"?S.done.includes(m.ref.id):S.jobs.includes(m.ref.name);
     mctx.fillStyle=done?"#7d8794":(m.type==="mission"?"#ffcc33":"#4db8ff"); mctx.beginPath(); mctx.arc(m.x,m.y,46,0,7); mctx.fill(); }
-  mctx.save(); mctx.translate(car.x,car.y); mctx.rotate(car.a); mctx.fillStyle="#fff"; mctx.strokeStyle="#000"; mctx.lineWidth=14;
+  mctx.save(); mctx.translate(car.x,car.y); mctx.rotate(car.a); mctx.fillStyle="#ff3d7f"; mctx.strokeStyle="#fff"; mctx.lineWidth=16;
   mctx.beginPath(); mctx.moveTo(80,0); mctx.lineTo(-55,-50); mctx.lineTo(-30,0); mctx.lineTo(-55,50); mctx.closePath(); mctx.stroke(); mctx.fill(); mctx.restore();
 }
 
