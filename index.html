@@ -661,7 +661,11 @@ let last=performance.now();
 function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
   if(playing&&!anyOpen()) update(dt);
   drawWorld(now/1000); drawMini(); requestAnimationFrame(loop); }
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ buildStatic(); renderHUD(); requestAnimationFrame(loop); loadRepos(); });
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ buildStatic(); renderHUD(); requestAnimationFrame(loop); loadRepos();
+  const q=new URLSearchParams(location.search), dm=MISSIONS.find(m=>m.id===q.get("m"));
+  if(dm){ start(); const mk=markers.find(x=>x.ref===dm); car.x=cam.x=mk.x; car.y=cam.y=mk.y-60; openMission(dm); }
+  else if(q.has("play")) start();
+});
 </script>
 </body>
 </html>
