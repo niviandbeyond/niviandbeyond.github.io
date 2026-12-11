@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nivi & Beyond — IT Engineer</title>
+<meta name="description" content="IT Engineer sharing scripts, guides and labs. Videos on YouTube @niviandbeyond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b10; --panel:#0d1520; --line:#1b2a3a; --text:#cfe3f2; --dim:#6f8aa3;
+    --accent:#7cffb2; --accent2:#5ad1ff; --warn:#ffcf5a; --red:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"JetBrains Mono",ui-monospace,Consolas,monospace; font-size:15px; line-height:1.6;
+    overflow-x:hidden;
+  }
+  /* animated circuit grid */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:42px 42px;opacity:.35;
+    mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);
+    animation:drift 40s linear infinite;
+  }
+  @keyframes drift{to{background-position:42px 42px}}
+  canvas#pulse{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 20px 80px}
+
+  header{display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin-bottom:36px}
+  .logo{
+    width:92px;height:92px;border-radius:22px;display:grid;place-items:center;
+    background:conic-gradient(from 200deg,var(--accent),var(--accent2),#9b7cff,var(--accent));
+    color:#04110a;font-weight:800;font-size:30px;box-shadow:0 0 40px #7cffb244;
+  }
+  .logo span{background:var(--bg);color:var(--accent);width:84px;height:84px;border-radius:18px;display:grid;place-items:center}
+  h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-1px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .tag{color:var(--dim)}
+  .tag b{color:var(--accent2);font-weight:600}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;
+    border:1px solid var(--line);color:var(--text);text-decoration:none;background:var(--panel);
+    transition:.2s;font-size:13px;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+  .btn.yt{border-color:#ff000066}
+  .btn.yt:hover{border-color:var(--red);color:var(--red)}
+
+  /* terminal */
+  .term{
+    border:1px solid var(--line);border-radius:14px;background:#0a1119ee;
+    box-shadow:0 30px 80px #0008,0 0 0 1px #ffffff05 inset;overflow:hidden;
+  }
+  .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0f1924;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .bar .t{margin-left:auto;margin-right:auto}
+  #out{padding:18px 18px 4px;height:380px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  #out div{white-space:pre-wrap;word-break:break-word}
+  .p{color:var(--accent)} .c{color:var(--accent2)} .d{color:var(--dim)} .w{color:var(--warn)} .r{color:var(--red)}
+  #out a{color:var(--accent2)}
+  .inrow{display:flex;gap:8px;padding:6px 18px 16px;align-items:center}
+  #cmd{flex:1;background:transparent;border:0;outline:0;color:var(--text);font:inherit;caret-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 16px}
+  .chip{font:inherit;font-size:12px;background:#122030;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+  .chip:hover{color:var(--accent);border-color:var(--accent)}
+
+  h2{margin:54px 0 18px;font-size:18px;color:var(--dim);font-weight:600}
+  h2 b{color:var(--accent)}
+
+  /* repo cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{
+    position:relative;display:block;padding:18px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(160deg,#0f1a26,#0a1118);text-decoration:none;color:var(--text);
+    transition:.25s;overflow:hidden;
+  }
+  .card::after{content:"";position:absolute;inset:-1px;border-radius:14px;padding:1px;
+    background:linear-gradient(120deg,transparent 40%,var(--accent),transparent 60%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:0;transition:.3s}
+  .card:hover{transform:translateY(-4px)}
+  .card:hover::after{opacity:1}
+  .card h3{font-size:15px;color:var(--accent);margin-bottom:6px;word-break:break-all}
+  .card p{font-size:13px;color:var(--dim);min-height:40px}
+  .meta{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--dim)}
+  .kind{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);border:1px solid #5ad1ff44;border-radius:6px;padding:1px 6px}
+
+  /* pillars */
+  .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .pill{border:1px dashed var(--line);border-radius:14px;padding:18px;background:#0b131c}
+  .pill .ic{font-size:22px} .pill h4{margin:8px 0 4px;color:var(--text)} .pill p{font-size:13px;color:var(--dim)}
+
+  footer{margin-top:60px;text-align:center;color:var(--dim);font-size:12px}
+  .blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="pulse"></canvas>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span>N&amp;B</span></div>
+    <div>
+      <h1>Nivi <em>&amp;</em> Beyond<span class="blink" style="color:var(--accent)">_</span></h1>
+      <div class="tag">IT Engineer · <b>learn it → break it → fix it → share it</b></div>
+      <div class="cta">
+        <a class="btn yt" href="https://www.youtube.com/@niviandbeyond" target="_blank" rel="noopener">▶ YouTube @niviandbeyond</a>
+        <a class="btn" id="ghLink" href="#" target="_blank" rel="noopener">⌥ GitHub</a>
+        <a class="btn" href="#repos">⇣ Browse repos</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="term" aria-label="Interactive terminal">
+    <div class="bar">
+      <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+      <span class="t">nivi@beyond: ~</span>
+    </div>
+    <div id="out" role="log" aria-live="polite"></div>
+    <div class="inrow"><span class="p">nivi@beyond:~$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Type a command" placeholder="type 'help'"></div>
+    <div class="chips">
+      <button class="chip">help</button><button class="chip">whoami</button><button class="chip">ls repos</button>
+      <button class="chip">stack</button><button class="chip">youtube</button><button class="chip">contact</button><button class="chip">clear</button>
+    </div>
+  </div>
+
+  <h2>// what I share — <b>4 pillars</b></h2>
+  <div class="pillars">
+    <div class="pill"><div class="ic">🛠️</div><h4>Toolbox</h4><p>Ready-to-run PowerShell, Bash and Python scripts for everyday IT work.</p></div>
+    <div class="pill"><div class="ic">📘</div><h4>Notes</h4><p>Plain-English guides and cheat sheets that go with each video.</p></div>
+    <div class="pill"><div class="ic">🧪</div><h4>Labs</h4><p>Hands-on experiments: cloud, networking, homelab and AI tooling.</p></div>
+    <div class="pill"><div class="ic">🎬</div><h4>Video code</h4><p>Source and resources from every YouTube episode, ready to clone.</p></div>
+  </div>
+
+  <h2 id="repos">// live from GitHub — <b>latest repos</b></h2>
+  <div class="grid" id="grid"><div class="d">loading repositories…</div></div>
+
+  <footer>
+    built by hand · hosted on GitHub Pages · <a style="color:var(--accent2)" href="https://www.youtube.com/@niviandbeyond">subscribe for the stories behind the code</a>
+  </footer>
+</div>
+
+<script>
+/* ======== CONFIG: change this one line ======== */
+const GITHUB_USER = "niviandbeyond";
+const YOUTUBE     = "https://www.youtube.com/@niviandbeyond";
+/* ============================================== */
+
+const $ = s => document.querySelector(s);
+const out = $("#out"), cmd = $("#cmd");
+$("#ghLink").href = `https://github.com/${GITHUB_USER}`;
+let repos = [];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function print(html, cls=""){ const d=document.createElement("div"); if(cls) d.className=cls; d.innerHTML=html; out.appendChild(d); out.scrollTop=out.scrollHeight; }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+const COMMANDS = {
+  help: () => print(
+`<span class="c">available commands</span>
+  whoami      who is behind this page
+  ls repos    list my latest repositories
+  open &lt;n&gt;    open repo number n
+  stack       tools & tech I use
+  youtube     open my channel
+  contact     how to reach me
+  sudo        try it 😉
+  clear       clear the screen`),
+  whoami: () => print(
+`<span class="p">Nivi</span> — IT Engineer.
+I spend my days keeping systems alive and my evenings figuring out how they work.
+This GitHub is my public lab notebook: scripts, guides and code from every video
+on <a href="${YOUTUBE}" target="_blank">YouTube @niviandbeyond</a>.`),
+  stack: () => print(
+`<span class="c">os</span>        Linux · Windows Server
+<span class="c">scripting</span> PowerShell · Bash · Python
+<span class="c">cloud</span>     Azure · AWS
+<span class="c">ops</span>       Git · GitHub Actions · Docker · Kubernetes
+<span class="c">editor</span>    VS Code`),
+  youtube: () => { print(`opening <a href="${YOUTUBE}" target="_blank">${YOUTUBE}</a> …`); window.open(YOUTUBE,"_blank","noopener"); },
+  contact: () => print(
+`youtube  <a href="${YOUTUBE}" target="_blank">@niviandbeyond</a>
+github   <a href="https://github.com/${GITHUB_USER}" target="_blank">github.com/${GITHUB_USER}</a>
+issues   questions about a repo? open an Issue on it — I read them all.`),
+  sudo: () => print(`<span class="r">nivi is not in the sudoers file. This incident will be reported.</span> <span class="d">(just kidding — try 'help')</span>`),
+  clear: () => { out.innerHTML=""; },
+  ls: (arg) => {
+    if (arg !== "repos") return print(`<span class="d">repos/  notes/  labs/  videos/   — try 'ls repos'</span>`);
+    if (!repos.length) return print(`<span class="w">no public repos yet (or GitHub API rate-limited). check back soon!</span>`);
+    repos.slice(0,10).forEach((r,i)=>print(`<span class="d">${String(i+1).padStart(2," ")}</span>  <a href="${esc(r.html_url)}" target="_blank">${esc(r.name)}</a>  <span class="d">★${r.stargazers_count} ${esc(r.language||"")}</span>`));
+    print(`<span class="d">tip: 'open 1' opens the first repo</span>`);
+  },
+  open: (arg) => {
+    const r = repos[parseInt(arg,10)-1];
+    if (!r) return print(`<span class="r">no repo #${esc(arg)}. run 'ls repos' first.</span>`);
+    print(`opening ${esc(r.name)} …`); window.open(r.html_url,"_blank","noopener");
+  },
+};
+
+function run(raw){
+  const line = raw.trim(); if(!line) return;
+  print(`<span class="p">nivi@beyond:~$</span> ${esc(line)}`);
+  const [name, ...rest] = line.split(/\s+/);
+  const fn = COMMANDS[name.toLowerCase()];
+  fn ? fn(rest.join(" ")) : print(`<span class="r">command not found: ${esc(name)}</span> <span class="d">— type 'help'</span>`);
+}
+
+const history=[]; let hi=0;
+cmd.addEventListener("keydown", e=>{
+  if(e.key==="Enter"){ history.push(cmd.value); hi=history.length; run(cmd.value); cmd.value=""; }
+  else if(e.key==="ArrowUp"&&hi>0){ cmd.value=history[--hi]; e.preventDefault(); }
+  else if(e.key==="ArrowDown"){ cmd.value = hi<history.length-1 ? history[++hi] : (hi=history.length,""); }
+});
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{run(c.textContent);cmd.focus();}));
+$(".term").addEventListener("click",()=>cmd.focus());
+
+async function boot(){
+  const lines = [
+    ["[  OK  ] Mounted /home/nivi/curiosity","p"],
+    ["[  OK  ] Started it-engineer.service","p"],
+    ["[  OK  ] Linked channel youtube.com/@niviandbeyond","p"],
+    ["[ WAIT ] Fetching repositories from GitHub…","w"],
+  ];
+  for (const [t,c] of lines){ print(t,c); await sleep(260); }
+  await loadRepos();
+  print(`[  OK  ] ${repos.length} public repos indexed`,"p");
+  print(`\nWelcome! Type <span class="c">help</span> or tap a command below.`);
+}
+
+function kindOf(name){
+  const n=name.toLowerCase();
+  if(n.startsWith("toolbox")) return "toolbox";
+  if(n.startsWith("notes")) return "notes";
+  if(n.startsWith("lab")) return "lab";
+  if(n.startsWith("video")) return "video";
+  return "";
+}
+
+async function loadRepos(){
+  const grid=$("#grid");
+  try{
+    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(GITHUB_USER)}/repos?sort=updated&per_page=30`);
+    if(!res.ok) throw new Error(res.status);
+    repos = (await res.json()).filter(r=>!r.fork && r.name.toLowerCase()!==GITHUB_USER.toLowerCase() && !r.name.endsWith(".github.io"));
+  }catch(e){ repos=[]; }
+  if(!repos.length){ grid.innerHTML=`<div class="d">First repos are on the way — subscribe on <a style="color:var(--accent2)" href="${YOUTUBE}">YouTube</a> to catch them.</div>`; return; }
+  grid.innerHTML = repos.slice(0,9).map(r=>{
+    const k=kindOf(r.name);
+    return `<a class="card" href="${esc(r.html_url)}" target="_blank" rel="noopener">
+      ${k?`<span class="kind">${k}</span>`:""}
+      <h3>${esc(r.name)}</h3>
+      <p>${esc(r.description||"No description yet.")}</p>
+      <div class="meta"><span>★ ${r.stargazers_count}</span><span>${esc(r.language||"—")}</span><span>${new Date(r.pushed_at).toLocaleDateString()}</span></div>
+    </a>`;}).join("");
+}
+
+/* subtle data-packet animation */
+(function(){
+  const cv=$("#pulse"), cx=cv.getContext("2d"); if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let W,H,ps=[]; const G=42;
+  const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;}; rs(); addEventListener("resize",rs);
+  const spawn=()=>{const h=Math.random()<.5;ps.push({x:h?0:Math.floor(Math.random()*W/G)*G,y:h?Math.floor(Math.random()*H/G)*G:0,h,v:1.5+Math.random()*2.5,l:0});};
+  (function tick(){
+    cx.clearRect(0,0,W,H); if(ps.length<14&&Math.random()<.08) spawn();
+    ps=ps.filter(p=>{ p.h?p.x+=p.v:p.y+=p.v;
+      const g=cx.createLinearGradient(p.h?p.x-80:p.x,p.h?p.y:p.y-80,p.x,p.y);
+      g.addColorStop(0,"transparent");g.addColorStop(1,"#7cffb2aa");
+      cx.strokeStyle=g;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p.h?p.x-80:p.x,p.h?p.y:p.y-80);cx.lineTo(p.x,p.y);cx.stroke();
+      return p.x<W+80&&p.y<H+80;});
+    requestAnimationFrame(tick);
+  })();
+})();
+
+boot();
+</script>
+</body>
+</html>
